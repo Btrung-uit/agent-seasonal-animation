@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Seasonal Touches · 复刻 Antigravity 输入框季节特效</title>
+  <link rel="stylesheet" href="demo.css" />
+</head>
+<body>
+  <div class="app" id="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark">◆</span>
+        <span class="brand-name">Antigravity</span>
+        <span class="brand-tag">demo</span>
+      </div>
+      <div class="nav-item active"><span>❄</span> Seasonal touches</div>
+      <div class="nav-item"><span>▤</span> Conversations</div>
+      <div class="nav-item"><span>✦</span> Agent Manager</div>
+      <div class="nav-item"><span>⚙</span> Settings</div>
+      <div class="sidebar-foot">
+        <div>seasonal-touches v1.0.0</div>
+        <div class="muted">零依赖 · Canvas · 四季</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="crumbs">Cascade <span class="sep">/</span> <b>seasonal-touches</b></div>
+        <div class="topbar-right">
+          <button class="ghost" id="panelBtn" type="button">控制面板</button>
+        </div>
+      </header>
+
+      <section class="chat" id="chat">
+        <div class="msg user">
+          <div class="bubble">输入框上方那个下雪的小动画是怎么做的？</div>
+        </div>
+        <div class="msg agent">
+          <div class="agent-head"><span class="dot"></span> Agent · 思考中</div>
+          <div class="agent-body">
+            <p>这是 Antigravity 2.38.0 的 <b>Seasonal touches</b>：雪落在输入框顶边堆成雪脊，框内结霜，打字时霜会融化、积雪被吹薄。</p>
+            <p>下面是复刻版，鼠标移到输入框上方会出现 <b>Hide snow</b>，右键雪脊可以切换季节。</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="composer-wrap">
+        <div id="antigravity" class="agentSidePanelInputBox surface-composer relative flex">
+          <div class="surface-composer-card relative">
+            <div class="composer-row">
+              <div
+                id="composer"
+                class="composer-input"
+                contenteditable="true"
+                role="textbox"
+                aria-multiline="true"
+                data-composer-input="true"
+                data-placeholder="Ask anything…"
+              ></div>
+            </div>
+            <div class="composer-toolbar">
+              <span class="chip">Gemini 3 Pro</span>
+              <span class="chip">Agent</span>
+              <span class="grow"></span>
+              <button class="icon-btn" type="button" title="附件">＋</button>
+              <button class="send-btn" id="sendBtn" type="button" title="发送 (Enter)">➤</button>
+            </div>
+          </div>
+        </div>
+        <div class="composer-hint">
+          Enter 发送 · 打字会融化霜层 · 清空会吹飞积雪 · 鼠标划过上方吹风 · 点击上方爆雪 · 右键雪脊切换季节 · 悬停上方出现 Hide
+        </div>
+      </section>
+    </main>
+
+    <aside class="panel" id="panel">
+      <div class="panel-head">
+        <h2>Seasonal Touches</h2>
+        <span class="badge" id="seasonBadge">winter</span>
+      </div>
+      <div class="panel-body">
+        <div class="group">
+          <div class="label">季节</div>
+          <div class="seg" id="seasonSeg">
+            <button type="button" data-season="auto">自动</button>
+            <button type="button" data-season="spring">春</button>
+            <button type="button" data-season="summer">夏</button>
+            <button type="button" data-season="autumn">秋</button>
+            <button type="button" data-season="winter">冬</button>
+          </div>
+        </div>
+
+        <div class="group">
+          <div class="label">主题</div>
+          <div class="seg" id="themeSeg">
+            <button type="button" data-theme="dark">深色</button>
+            <button type="button" data-theme="light">浅色</button>
+          </div>
+        </div>
+
+        <div class="group">
+          <div class="label">强度 <span class="val" id="intVal">1.0</span></div>
+          <input type="range" id="intensity" min="0.3" max="2.5" step="0.1" value="1" />
+        </div>
+
+        <div class="group">
+          <div class="label">
+            雪脊圆角 <span class="val" id="radiusVal">自动</span>
+            <label class="inline"><input type="checkbox" id="radiusAuto" checked /> 自动</label>
+          </div>
+          <input type="range" id="radius" min="0" max="48" step="1" value="24" />
+        </div>
+
+        <div class="group">
+          <div class="label">图层优先级 <span class="val" id="zVal">2</span></div>
+          <input type="range" id="zIndex" min="-2" max="6" step="1" value="2" />
+        </div>
+
+        <div class="group switches">
+          <label><input type="checkbox" id="optHide" checked /> 悬停显示 “Hide snow”</label>
+          <label><input type="checkbox" id="optMenu" checked /> 右键雪脊菜单</label>
+          <label><input type="checkbox" id="optInteract" checked /> 鼠标吹风 / 点击爆雪</label>
+          <label><input type="checkbox" id="optOverlay" checked /> 框内霜层（打字融化）</label>
+          <label><input type="checkbox" id="optChip" /> 隐藏后显示还原按钮（默认关：只用设置开关恢复）</label>
+          <label><input type="checkbox" id="optGate" /> 仅 12/1–1/1 显示（原版窗口）</label>
+        </div>
+
+        <div class="group">
+          <div class="label">设置 › 外观</div>
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Seasonal touches</div>
+              <div class="setting-desc">Small holiday details through Jan 1</div>
+            </div>
+            <button class="switch" id="settingSwitch" type="button" role="switch" aria-checked="true"><span></span></button>
+          </div>
+        </div>
+
+        <div class="group">
+          <div class="label">实时状态</div>
+          <pre class="state" id="stateOut">{}</pre>
+        </div>
+
+        <div class="group tips">
+          <div class="label">试试这些</div>
+          <ul>
+            <li>打字 → 霜层融化、积雪变薄</li>
+            <li>清空 / 发送 → 积雪几乎被吹飞</li>
+            <li>鼠标快速划过 → 吹风</li>
+            <li>点击输入框上方 → 爆雪</li>
+            <li>右键雪脊 → 季节菜单</li>
+            <li>悬停 → “Hide snow” 按钮</li>
+          </ul>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script src="../dist/seasonal-touches.iife.js"></script>
+  <script src="demo.js"></script>
+</body>
+</html>

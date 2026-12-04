@@ -1,0 +1,21 @@
+# dependencies (none required, but keep the door closed)
+node_modules/
+
+# editor / OS noise
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+
+# logs and scratch files
+*.log
+*.tmp
+docs/screenshots/_*.png
+# full-client capture contains local workspace names and session titles
+docs/screenshots/dsh-client.png
+docs/screenshots/dsh-client-composer.png
+
+# local agent/tooling state
+.codex/
+.agents/
+.aws/
