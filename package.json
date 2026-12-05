@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "description": "Antigravity-style seasonal touches for chat composers: snow ridge + frost, plus spring petals, summer fireflies and autumn leaves. Zero dependencies.",
+  "license": "MIT",
   "scripts": {
     "build": "node scripts/build.mjs",
     "serve": "node scripts/serve.mjs",
