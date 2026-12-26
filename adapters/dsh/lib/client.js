@@ -537,6 +537,7 @@ class SeasonalTouches {
         zIndex: 2,
         hideButton: true,
         settingsButton: true,
+        language: 'zh',
         contextMenu: true,
         interactive: true,
         restoreChip: false,
@@ -609,7 +610,7 @@ class SeasonalTouches {
   }
 
   setSeason(name) {
-    const next = name === 'auto' ? this._resolveSeason() : name;
+    const next = name === 'auto' ? seasonForDate(new Date(), this.o.hemisphere) : name;
     if (!KINDS[next]) throw new Error(`SeasonalTouches: unknown season "${name}"`);
     // Remember the explicit choice, otherwise a host that syncs config back
     // (like the DSH plugin) would immediately revert it to 'auto'.
@@ -1394,16 +1395,17 @@ class SeasonalTouches {
       return b;
     };
     add('Hide Seasonal Touches', () => this._dismiss());
-    add('设置…', () => this._openSettings());
+    add(this.o.language === 'en' ? 'Settings…' : '设置…', () => this._openSettings());
     const hr = doc.createElement('hr');
     menu.appendChild(hr);
     const lab = doc.createElement('div');
     lab.className = 'st-st-menu-label';
     lab.textContent = 'Season';
     menu.appendChild(lab);
-    add('Auto', () => this.setSeason('auto'), this.o.season === 'auto');
+    const pickSeason = (name) => { this.setSeason(name); this._notifySettings(); };
+    add('Auto', () => pickSeason('auto'), this.o.season === 'auto');
     for (const name of SEASON_NAMES) {
-      add(name[0].toUpperCase() + name.slice(1), () => this.setSeason(name), this.kind.name === name && this.o.season !== 'auto');
+      add(name[0].toUpperCase() + name.slice(1), () => pickSeason(name), this.kind.name === name && this.o.season !== 'auto');
     }
     doc.body.appendChild(menu);
     this.menu = menu;
@@ -1460,6 +1462,17 @@ class SeasonalTouches {
     const panel = this.settingsPanel;
     if (!panel) return;
     const doc = this.doc;
+    const english = this.o.language === 'en';
+    const labels = {
+      '启用': 'Enabled', '开': 'On', '关': 'Off', '季节': 'Season', '自动': 'Auto',
+      '春': 'Spring', '夏': 'Summer', '秋': 'Autumn', '冬': 'Winter', '主题': 'Theme',
+      '深': 'Dark', '浅': 'Light', '强度': 'Intensity', '圆角': 'Corner radius',
+      '霜层圆角': 'Frost radius', '霜层内缩': 'Frost inset', '霜层透明度': 'Frost opacity',
+      '图层优先级': 'Layer priority', '显示 ⚙ 按钮': 'Show settings button',
+      '恢复悬停 Hide 按钮': 'Restore Hide button',
+    };
+    const tr = (text) => english ? labels[text] || text : text;
+    if (english) panel.style.width = 'min(350px, calc(100vw - 44px))';
     panel.textContent = '';
     const h3 = doc.createElement('h3');
     h3.textContent = 'Seasonal touches';
@@ -1469,7 +1482,7 @@ class SeasonalTouches {
       const r = doc.createElement('div');
       r.className = 'st-st-row';
       const s = doc.createElement('span');
-      s.textContent = label;
+      s.textContent = tr(label);
       r.appendChild(s);
       r.appendChild(control);
       panel.appendChild(r);
@@ -1481,7 +1494,7 @@ class SeasonalTouches {
       for (const [value, text] of options) {
         const b = doc.createElement('button');
         b.type = 'button';
-        b.textContent = text;
+        b.textContent = tr(text);
         b.setAttribute('aria-pressed', String(value === current));
         b.addEventListener('click', (ev) => {
           ev.preventDefault();
@@ -1552,7 +1565,7 @@ class SeasonalTouches {
     );
     const auto = doc.createElement('button');
     auto.type = 'button';
-    auto.textContent = '自动';
+    auto.textContent = tr('自动');
     auto.style.cssText = 'margin-left:6px;padding:3px 6px;border:0;border-radius:6px;background:rgba(128,128,128,.22);color:inherit;font:inherit;cursor:pointer';
     auto.setAttribute('aria-pressed', String(this.o.cornerRadius == null));
     auto.addEventListener('click', (ev) => {
@@ -1571,7 +1584,7 @@ class SeasonalTouches {
     );
     const frostAuto = doc.createElement('button');
     frostAuto.type = 'button';
-    frostAuto.textContent = '自动';
+    frostAuto.textContent = tr('自动');
     frostAuto.style.cssText = auto.style.cssText;
     frostAuto.setAttribute('aria-pressed', String(this.o.frostRadius == null));
     frostAuto.addEventListener('click', (ev) => {
@@ -1599,13 +1612,13 @@ class SeasonalTouches {
 
     const hint = doc.createElement('div');
     hint.className = 'st-st-hint';
-    hint.textContent = '圆角「自动」= 读取输入框卡片的圆角。图层优先级为负时，特效画在宿主面板下面（不遮挡）；霜层几项是调试用。';
+    hint.textContent = english ? 'Auto radius follows the composer card. Negative layer priority places the effect below host panels.' : '圆角「自动」= 读取输入框卡片的圆角。图层优先级为负时，特效画在宿主面板下面（不遮挡）；霜层几项是调试用。';
     panel.appendChild(hint);
 
     if (this.dismissed) {
       const restore = doc.createElement('button');
       restore.type = 'button';
-      restore.textContent = '恢复悬停 Hide 按钮';
+      restore.textContent = tr('恢复悬停 Hide 按钮');
       restore.style.cssText = 'margin-top:8px;width:100%;padding:6px;border:0;border-radius:8px;background:rgba(128,128,128,.22);color:inherit;font:inherit;cursor:pointer';
       restore.addEventListener('click', (ev) => {
         ev.preventDefault();

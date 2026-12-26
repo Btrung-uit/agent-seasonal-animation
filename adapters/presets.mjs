@@ -28,8 +28,8 @@ export const PRESETS = {
   codex: {
     label: 'Codex desktop app (Chromium shell)',
     exe: [
+      path.join(localAppData, 'Microsoft', 'WindowsApps', 'chatgpt-desktop.exe'),
       'chatgpt-desktop.exe',
-      path.join('C:\\Program Files\\WindowsApps', 'OpenAI.Codex_26.1123.13983.0_x64__2p2nqsd0c76g0', 'app', 'ChatGPT.exe'),
     ],
     userDataDir: path.join(appData, 'Codex', 'web', 'Codex'),
     pageMatch: '',
@@ -39,7 +39,7 @@ export const PRESETS = {
     suppressCss: '',
     options: { above: 101, sidePad: 16 },
     verified:
-      'Selector found in webview.asar of OpenAI.Codex 26.1123.13983.0; not exercised against a live window (the app must be started with --remote-debugging-port).',
+      'Selector confirmed in webview.asar of OpenAI.Codex 26.1218.6710.0; live window still unverified. Prefer npm run codex for the dedicated adapter.',
   },
 
   dsh: {

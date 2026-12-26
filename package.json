@@ -10,6 +10,8 @@
     "serve": "node scripts/serve.mjs",
     "check": "node scripts/check.mjs",
     "test:inject": "node scripts/test-inject.mjs",
+    "codex": "node adapters/codex/cli.mjs",
+    "test:codex": "node scripts/test-codex.mjs",
     "shots": "node scripts/shot.mjs",
     "terminal": "node adapters/terminal/terminal-snow.mjs"
   },

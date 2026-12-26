@@ -1,5 +1,8 @@
 # Seasonal Touches
 
+**Codex Desktop (Windows)** — The dedicated adapter is documented in [Codex Seasonal Touches](docs/codex.md).
+Use `npm run codex -- launch` from a separate terminal after fully exiting Codex.
+
 复刻 Antigravity 2.38.0 输入框上方的「下雪小动画」（官方叫 **Seasonal touches**），
 并顺手做了春 / 夏 / 秋三个版本。零依赖、单文件 Canvas、可以直接塞进任何有 DOM 的
 Agent 客户端。
@@ -142,6 +145,9 @@ node tools/verify-preset.mjs --app antigravity
 ```
 
 ### Codex 桌面端
+
+The dedicated Windows adapter is now preferred: `npm run codex -- launch`.
+See [Codex Seasonal Touches](docs/codex.md) for setup and verification. The generic injector below is retained for compatibility.
 
 Codex 桌面端是 Chromium 壳（`ChatGPT.exe`），但**默认不开调试端口**，需要带参数启动：
 
