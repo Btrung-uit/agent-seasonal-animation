@@ -5,6 +5,8 @@ import { spawn } from 'node:child_process';
 import { setTimeout as delay } from 'node:timers/promises';
 import { Cdp } from '../../tools/cdp.mjs';
 import { installCodexEffects } from './renderer.mjs';
+import { installSnowScene } from './snow-scene.mjs';
+import { createSnowWorld } from './snow-world.mjs';
 
 const args = process.argv.slice(2);
 const has = (name) => args.includes(`--${name}`);
@@ -26,7 +28,7 @@ if (has('intensity')) {
   settings.intensity = Number(option('intensity'));
   if (!(settings.intensity >= 0.3 && settings.intensity <= 3)) throw new Error('Intensity must be between 0.3 and 3');
 }
-const profiles = has('user-data-dir') ? [option('user-data-dir')] : ['chatgpt-desktop', 'Codex'].map((name) => path.join(process.env.APPDATA || '', 'Codex', 'web', name));
+const profiles = has('user-data-dir') ? [option('user-data-dir')] : ['Codex', 'chatgpt-desktop'].map((name) => path.join(process.env.APPDATA || '', 'Codex', 'web', name));
 const bundle = await fs.readFile(new URL('../../dist/seasonal-touches.iife.js', import.meta.url), 'utf8');
 
 async function connectProfile(profile) {
@@ -52,7 +54,7 @@ let cdp;
 try { cdp = await connect(); } catch { /* Codex may not have debugging enabled */ }
 if (!cdp && mode === 'launch') {
   const exe = get('exe', path.join(process.env.LOCALAPPDATA || '', 'Microsoft', 'WindowsApps', 'chatgpt-desktop.exe'));
-  const child = spawn(exe, ['--remote-debugging-port=0', '--remote-debugging-address=127.0.0.1'], { detached: true, stdio: 'ignore' });
+  const child = spawn(exe, ['--remote-debugging-port=0', '--remote-debugging-address=127.0.0.1', `--user-data-dir=${profiles[0]}`], { detached: true, stdio: 'ignore' });
   child.on('error', (e) => console.error(`Launch failed: ${e.message}`));
   child.unref();
   for (let i = 0; i < 30 && !cdp; i++) {
@@ -92,10 +94,10 @@ async function scan() {
         console.log('Seasonal Touches removed.');
         continue;
       }
-      const enable = !enabledThisRun;
+      const enable = !enabledThisRun && !has('respect-disabled');
       if (!enable && (probe.disabled || (probe.status && seen.has(page.targetId)))) continue;
       await session.eval(bundle);
-      const result = await session.eval(`(${installCodexEffects.toString()})(${JSON.stringify({ enable, settings: enable ? settings : {} })})`);
+      const result = await session.eval(`(${installCodexEffects.toString()})(${JSON.stringify({ enable, settings: enable ? settings : {} })}, (${installSnowScene.toString()}), (${createSnowWorld.toString()}))`);
       enabledThisRun = true;
       seen.add(page.targetId);
       console.log(`Seasonal Touches: ${result}`);

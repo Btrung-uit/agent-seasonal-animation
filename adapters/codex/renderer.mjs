@@ -1,5 +1,5 @@
 // This function runs inside the Codex renderer, with no Node or host privileges.
-export function installCodexEffects(options = {}) {
+export function installCodexEffects(options = {}, installSnowScene, createSnowWorld) {
   const rootSelector = '[data-codex-composer-root]';
   const inputSelector = '[contenteditable="true"],textarea';
   const key = 'codex-seasonal-touches';
@@ -17,6 +17,7 @@ export function installCodexEffects(options = {}) {
   try { preferences = JSON.parse(read('settings') || '{}') || {}; } catch { /* invalid preference */ }
   const settings = { ...preferences, ...options.settings };
   let fx = null;
+  let snow = null;
   let input = null;
   let card = null;
   let target = null;
@@ -61,6 +62,8 @@ export function installCodexEffects(options = {}) {
     return { editor, card: surface, target: host };
   };
   const unmount = () => {
+    snow?.destroy();
+    snow = null;
     fx?.destroy();
     fx = input = card = target = null;
   };
@@ -83,6 +86,7 @@ export function installCodexEffects(options = {}) {
         write('settings', JSON.stringify(settings));
       },
     });
+    snow = installSnowScene(fx, card, createSnowWorld);
     return 'mounted';
   };
   const schedule = () => {
@@ -91,6 +95,7 @@ export function installCodexEffects(options = {}) {
   const controller = {
     get status() { return fx ? 'mounted' : read('disabled') === '1' ? 'disabled' : 'waiting'; },
     get state() { return fx?.state || null; },
+    get winterState() { return snow?.state || null; },
     destroy(disable = false) {
       if (disable) write('disabled', '1');
       clearTimeout(timer);

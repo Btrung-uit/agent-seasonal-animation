@@ -8,7 +8,19 @@ Frost, snow dust, and the other seasonal effects are rendered in the Codex promp
 - Node.js 22 or later.
 - A checkout of this repository. The compiled Canvas bundle is included.
 
-## Start
+## Automatic startup on Windows
+
+From the repository directory, install the current-user startup monitor:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File adapters/codex/startup.ps1 -Action Install
+```
+
+The monitor runs in the background at sign-in and attaches when Codex opens. If a fresh normal launch has no debugging endpoint, it briefly closes and relaunches that process with loopback debugging using the original `Codex` profile. Installing again refreshes the copied runtime in `%LOCALAPPDATA%\CodexSeasonalTouches`. If Codex was already open before installation, save your work and use `-Action Restart` once.
+
+To stop automatic startup, use the same script with `-Action Uninstall`, then restart Codex normally.
+
+## Manual start
 
 1. Save current work and fully exit Codex, including its tray process if present.
 2. Open PowerShell or Windows Terminal outside Codex and change to the repository directory.
@@ -26,7 +38,7 @@ You can set the initial appearance explicitly:
 npm run codex -- launch --season winter --theme dark --intensity 0.8
 ```
 
-Use the gear beside the effect to change settings in English, and the Show control to restore a hidden effect. The renderer stores only animation preferences in local storage. It reacts to the editor's text length locally to animate frost melting and snow clearing.
+Use the gear beside the effect to change settings in English, and the Show control to restore a hidden effect. In winter, snow falls across the entire viewport and accumulates along the rounded top edge of the composer. Drag along the ridge to collect snow and roll an irregular snowball. Drag or throw a smaller ball onto a larger one to stack a snowman. Balls stay outside the composer; releasing or throwing a ball past its edge removes it. The renderer stores animation preferences in local storage.
 
 ## Commands
 
@@ -40,7 +52,7 @@ Use the gear beside the effect to change settings in English, and the Show contr
 
 To stop watching, press Ctrl+C in the launcher terminal. To remove the effect immediately, run `remove` in a second terminal. To disable the debugging endpoint itself, fully exit Codex and launch it normally.
 
-If the execution alias is unavailable, pass `--exe` followed by the full path to the installed `ChatGPT.exe`. The adapter checks `%APPDATA%\Codex\web\chatgpt-desktop\DevToolsActivePort` and the older `%APPDATA%\Codex\web\Codex\DevToolsActivePort` to discover the current endpoint.
+If the execution alias is unavailable, pass `--exe` followed by the full path to the installed `ChatGPT.exe`. The adapter prefers `%APPDATA%\Codex\web\Codex\DevToolsActivePort` and also checks the `chatgpt-desktop` profile. Use `--user-data-dir` to select a specific profile.
 
 ## Verification and limitations
 
@@ -50,6 +62,7 @@ Automated regression tests run against a local Chromium fixture with nested Code
 
 ```powershell
 npm run test:codex
+npm run test:snow
 npm run check
 npm run test:inject
 ```

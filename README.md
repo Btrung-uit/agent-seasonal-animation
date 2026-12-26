@@ -1,7 +1,7 @@
 # Seasonal Touches
 
 **Codex Desktop (Windows)** — The dedicated adapter is documented in [Codex Seasonal Touches](docs/codex.md).
-Use `npm run codex -- launch` from a separate terminal after fully exiting Codex.
+Use `npm run codex -- launch` from a separate terminal after fully exiting Codex, or install the Windows startup monitor described in the guide. The Codex winter scene includes full-window snowfall, a rounded snow ridge, interactive snowballs, and stackable snowmen.
 
 复刻 Antigravity 2.38.0 输入框上方的「下雪小动画」（官方叫 **Seasonal touches**），
 并顺手做了春 / 夏 / 秋三个版本。零依赖、单文件 Canvas、可以直接塞进任何有 DOM 的

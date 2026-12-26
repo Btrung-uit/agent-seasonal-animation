@@ -12,6 +12,7 @@
     "test:inject": "node scripts/test-inject.mjs",
     "codex": "node adapters/codex/cli.mjs",
     "test:codex": "node scripts/test-codex.mjs",
+    "test:snow": "node scripts/test-snow-world.mjs",
     "shots": "node scripts/shot.mjs",
     "terminal": "node adapters/terminal/terminal-snow.mjs"
   },
