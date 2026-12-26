@@ -40,11 +40,11 @@ Use the gear beside the effect to change settings in English, and the Show contr
 
 To stop watching, press Ctrl+C in the launcher terminal. To remove the effect immediately, run `remove` in a second terminal. To disable the debugging endpoint itself, fully exit Codex and launch it normally.
 
-If the execution alias is unavailable, pass `--exe` followed by the full path to the installed `ChatGPT.exe`. The adapter uses `%APPDATA%\Codex\web\Codex\DevToolsActivePort` to discover the current endpoint.
+If the execution alias is unavailable, pass `--exe` followed by the full path to the installed `ChatGPT.exe`. The adapter checks `%APPDATA%\Codex\web\chatgpt-desktop\DevToolsActivePort` and the older `%APPDATA%\Codex\web\Codex\DevToolsActivePort` to discover the current endpoint.
 
 ## Verification and limitations
 
-The composer marker `[data-codex-composer-root]` was confirmed statically in Codex `26.1218.6710.0`. The adapter looks for a visible editable element within that marker and identifies the rounded input card. It does not inject into unrelated page targets.
+The composer marker `[data-codex-composer-root]` and the dedicated adapter were tested in the live Windows Codex package `26.1218.6710.0`. The adapter looks for a visible editable element within that marker and identifies the rounded input card. It mounts the sky on an unclipped wrapper when the input surface uses `overflow: auto`, while keeping frost on the rounded card. It does not inject into unrelated page targets.
 
 Automated regression tests run against a local Chromium fixture with nested Codex composer markers, replacement composers, a separate unmarked page, and settings controls:
 
@@ -54,4 +54,4 @@ npm run check
 npm run test:inject
 ```
 
-The real Codex window still requires interactive validation after a normal app exit and restart. Codex updates can change the composer markup. CDP is an unofficial integration and exposes renderer debugging to local processes while enabled; close the app and launch normally when the endpoint is no longer required.
+Live smoke testing confirmed the loopback DevTools endpoint, a single snow and frost canvas, animated frames, the actual 22px composer corner radius, the settings controls, and removal/re-attachment. The effect was visually inspected in Light Mode. Dark Mode and typing/clearing are covered by the Chromium fixtures. Codex updates can change the composer markup. CDP is an unofficial integration and exposes renderer debugging to local processes while enabled; close the app and launch normally when the endpoint is no longer required.

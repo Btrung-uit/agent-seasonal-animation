@@ -36,7 +36,7 @@ const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'st-inject-'));
 const page = pathToFileURL(path.join(root, 'demo', 'host-test.html')).href;
 const proc = spawn(
   browserPath,
-  ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--window-size=1100,620', '--disable-gpu', '--no-sandbox', page],
+  ['--headless=new', '--no-first-run', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--window-size=1100,620', '--disable-gpu', '--no-sandbox', page],
   { stdio: 'ignore' },
 );
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -56,7 +56,7 @@ async function endpoint() {
 function runInjector(extra) {
   const res = spawnSync(
     process.execPath,
-    [path.join(root, 'adapters', 'cdp-inject.mjs'), '--app', 'generic', '--user-data-dir', profile, '--attach', ...extra],
+    [path.join(root, 'adapters', 'cdp-inject.mjs'), '--app', 'generic', '--user-data-dir', profile, '--page-match', page, '--attach', ...extra],
     { encoding: 'utf8' },
   );
   return { code: res.status, out: (res.stdout || '') + (res.stderr || '') };
@@ -71,9 +71,15 @@ const log = (ok, name, detail = '') => {
 let cdp;
 try {
   cdp = await new Cdp(await endpoint()).connect();
-  await sleep(1200);
-
-  const before = await (await cdp.attach((await cdp.targets()).find((t) => t.type === 'page').targetId)).eval(
+  let fixture;
+  for (let i = 0; i < 80 && !fixture; i++) {
+    fixture = (await cdp.targets()).find((t) => t.type === 'page' && t.url === page);
+    if (!fixture) await sleep(150);
+  }
+  if (!fixture) throw new Error('fixture page did not open');
+  const session = await cdp.attach(fixture.targetId);
+  for (let i = 0; i < 80 && !await session.eval(`!!document.querySelector('#composer')`); i++) await sleep(150);
+  const before = await session.eval(
     `document.querySelectorAll('.st-st-sky').length`,
   );
   log(before === 0, 'host page starts without the effect', `layers=${before}`);
@@ -81,7 +87,6 @@ try {
   const inject = runInjector(['--selector', '#composer', '--card', 'auto', '--season', 'winter']);
   log(inject.code === 0 && /mounted:winter/.test(inject.out), 'injector mounts the effect', inject.out.trim().split('\n')[0]);
 
-  const session = await cdp.attach((await cdp.targets()).find((t) => t.type === 'page').targetId);
   await session.send('Emulation.setDeviceMetricsOverride', { width: 1100, height: 620, deviceScaleFactor: 2, mobile: false });
   await sleep(400);
   await session.eval('(window.__seasonalTouches.fx.warmup(10), true)');

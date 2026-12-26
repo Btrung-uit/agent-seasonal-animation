@@ -13,7 +13,7 @@ const browser = [process.env.EDGE_PATH, 'C:\\Program Files (x86)\\Microsoft\\Edg
 if (!browser) throw new Error('Set EDGE_PATH to a Chromium browser executable');
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'st-codex-'));
 const fixture = pathToFileURL(path.join(root, 'demo', 'host-test.html')).href;
-const proc = spawn(browser, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--disable-gpu', fixture], { stdio: 'ignore' });
+const proc = spawn(browser, ['--headless=new', '--no-first-run', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--disable-gpu', fixture], { stdio: 'ignore' });
 const cli = (...args) => {
   const result = spawnSync(process.execPath, [path.join(root, 'adapters/codex/cli.mjs'), ...args, '--user-data-dir', profile], { encoding: 'utf8', timeout: 10000 });
   assert.equal(result.status, 0, result.stdout + result.stderr);
@@ -24,9 +24,15 @@ let watcher;
 try {
   for (let i = 0; i < 80 && !fs.existsSync(path.join(profile, 'DevToolsActivePort')); i++) await delay(150);
   cdp = await new Cdp(await resolveEndpoint({ userDataDir: profile })).connect();
-  const host = (await cdp.targets()).find((t) => t.url === fixture);
+  let host;
+  for (let i = 0; i < 80 && !host; i++) {
+    host = (await cdp.targets()).find((t) => t.type === 'page' && t.url === fixture);
+    if (!host) await delay(150);
+  }
+  assert.ok(host, 'fixture page did not open');
   const session = await cdp.attach(host.targetId);
-  await session.eval(`(() => { const card = document.querySelector('#composer'); card.parentElement.setAttribute('data-codex-composer-root', ''); card.setAttribute('data-codex-composer-root', ''); return true; })()`);
+  for (let i = 0; i < 80 && !await session.eval(`!!document.querySelector('#composer')`); i++) await delay(150);
+  await session.eval(`(() => { const card = document.querySelector('#composer'); card.parentElement.setAttribute('data-codex-composer-root', ''); card.setAttribute('data-codex-composer-root', ''); card.style.overflow = 'auto'; return true; })()`);
   const unrelated = await cdp.send('Target.createTarget', { url: 'about:blank' });
   const other = await cdp.attach(unrelated.targetId);
   const layers = () => session.eval(`document.querySelectorAll('.st-st-sky').length`);
@@ -40,6 +46,9 @@ try {
   assert.equal((await state()).season, 'winter');
   assert.equal((await state()).theme, 'dark');
   assert.equal((await state()).effectiveRadius[0], 24);
+  assert.equal(await session.eval(`document.querySelector('.st-st-sky').parentElement === document.querySelector('#composer').parentElement`), true);
+  assert.equal(await session.eval(`document.querySelector('.st-st-card').parentElement === document.querySelector('#composer')`), true);
+  assert.equal(await session.eval(`getComputedStyle(document.querySelector('#composer')).overflowY`), 'auto');
   assert.match(cli('status'), /mounted/);
   cli('attach');
   assert.equal(await layers(), 1);
@@ -65,6 +74,8 @@ try {
   assert.equal((await state()).season, 'spring');
   await session.eval(`(() => { document.querySelector('.st-st-gear').click(); const panel = document.querySelector('.st-st-settings'); [...panel.querySelectorAll('button')].find(b => b.textContent === 'Auto').click(); return true; })()`);
   assert.equal(await session.eval(`JSON.parse(localStorage.getItem('codex-seasonal-touches.settings')).season`), 'auto');
+  await session.eval(`document.querySelector('.st-st-settings [aria-label="Close settings"]').click()`);
+  assert.equal(await session.eval(`!!document.querySelector('.st-st-settings')`), false);
   console.log('PASS: hide, restore, English settings and preferences');
 
   cli('remove');

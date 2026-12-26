@@ -26,12 +26,11 @@ if (has('intensity')) {
   settings.intensity = Number(option('intensity'));
   if (!(settings.intensity >= 0.3 && settings.intensity <= 3)) throw new Error('Intensity must be between 0.3 and 3');
 }
-const profile = get('user-data-dir', path.join(process.env.APPDATA || '', 'Codex', 'web', 'Codex'));
-const endpointFile = path.join(profile, 'DevToolsActivePort');
+const profiles = has('user-data-dir') ? [option('user-data-dir')] : ['chatgpt-desktop', 'Codex'].map((name) => path.join(process.env.APPDATA || '', 'Codex', 'web', name));
 const bundle = await fs.readFile(new URL('../../dist/seasonal-touches.iife.js', import.meta.url), 'utf8');
 
-async function connect() {
-  const [port, wsPath] = (await fs.readFile(endpointFile, 'utf8')).trim().split(/\r?\n/);
+async function connectProfile(profile) {
+  const [port, wsPath] = (await fs.readFile(path.join(profile, 'DevToolsActivePort'), 'utf8')).trim().split(/\r?\n/);
   if (!/^\d+$/.test(port) || Number(port) < 1 || Number(port) > 65535 || !/^\/devtools\/browser\/[\w-]+$/.test(wsPath || '')) {
     throw new Error('Invalid DevTools endpoint');
   }
@@ -40,6 +39,13 @@ async function connect() {
   const info = await version.json();
   if (new URL(info.webSocketDebuggerUrl).pathname !== wsPath) throw new Error('Stale DevTools endpoint');
   return new Cdp(`ws://127.0.0.1:${port}${wsPath}`).connect();
+}
+
+async function connect() {
+  for (const profile of profiles) {
+    try { return await connectProfile(profile); } catch { /* missing or stale endpoint */ }
+  }
+  throw new Error('No active Codex DevTools endpoint');
 }
 
 let cdp;

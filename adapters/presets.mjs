@@ -3,10 +3,13 @@
 
 import os from 'node:os';
 import path from 'node:path';
+import fs from 'node:fs';
 
 const home = os.homedir();
 const appData = process.env.APPDATA || path.join(home, 'AppData', 'Roaming');
 const localAppData = process.env.LOCALAPPDATA || path.join(home, 'AppData', 'Local');
+const codexProfiles = ['chatgpt-desktop', 'Codex'].map((name) => path.join(appData, 'Codex', 'web', name));
+const codexProfile = codexProfiles.find((dir) => fs.existsSync(path.join(dir, 'DevToolsActivePort'))) || codexProfiles.find((dir) => fs.existsSync(dir)) || codexProfiles[0];
 
 export const PRESETS = {
   antigravity: {
@@ -31,7 +34,7 @@ export const PRESETS = {
       path.join(localAppData, 'Microsoft', 'WindowsApps', 'chatgpt-desktop.exe'),
       'chatgpt-desktop.exe',
     ],
-    userDataDir: path.join(appData, 'Codex', 'web', 'Codex'),
+    userDataDir: codexProfile,
     pageMatch: '',
     target: '[data-codex-composer-root]',
     card: 'auto',
@@ -39,7 +42,7 @@ export const PRESETS = {
     suppressCss: '',
     options: { above: 101, sidePad: 16 },
     verified:
-      'Selector confirmed in webview.asar of OpenAI.Codex 26.1218.6710.0; live window still unverified. Prefer npm run codex for the dedicated adapter.',
+      'Selector and dedicated adapter tested in live OpenAI.Codex 26.1218.6710.0 on Windows. Prefer npm run codex for the dedicated adapter.',
   },
 
   dsh: {

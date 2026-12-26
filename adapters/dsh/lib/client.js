@@ -1476,6 +1476,14 @@ class SeasonalTouches {
     panel.textContent = '';
     const h3 = doc.createElement('h3');
     h3.textContent = 'Seasonal touches';
+    h3.style.cssText = 'display:flex;align-items:center;justify-content:space-between';
+    const closeButton = doc.createElement('button');
+    closeButton.type = 'button';
+    closeButton.textContent = '×';
+    closeButton.setAttribute('aria-label', english ? 'Close settings' : '关闭设置');
+    closeButton.style.cssText = 'border:0;background:none;color:inherit;font:inherit;font-size:18px;line-height:1;cursor:pointer';
+    closeButton.addEventListener('click', (ev) => { ev.preventDefault(); this._closeSettings(); });
+    h3.appendChild(closeButton);
     panel.appendChild(h3);
 
     const row = (label, control) => {

@@ -19,6 +19,7 @@ export function installCodexEffects(options = {}) {
   let fx = null;
   let input = null;
   let card = null;
+  let target = null;
   let timer = null;
   let observer = null;
   let interval = null;
@@ -32,32 +33,50 @@ export function installCodexEffects(options = {}) {
     const editor = inputs.find((el) => el.contains(document.activeElement)) || (inputs.includes(input) ? input : inputs[0]);
     if (!editor) return null;
     const root = editor.closest(rootSelector);
-    let target = root;
+    let surface = root;
     for (let el = editor.parentElement; el && root.contains(el); el = el.parentElement) {
       const style = getComputedStyle(el);
       if (parseFloat(style.borderTopLeftRadius) >= 6 && style.backgroundColor !== 'rgba(0, 0, 0, 0)' && visible(el)) {
-        target = el;
+        surface = el;
         break;
       }
     }
-    return { editor, target };
+    // The Codex input surface scrolls internally. Place the sky on a nearby
+    // unclipped wrapper while keeping the frost and snow ridge on the card.
+    let host = surface;
+    const unclipped = (el) => {
+      const style = getComputedStyle(el);
+      return style.overflowX === 'visible' && style.overflowY === 'visible' && style.clipPath === 'none';
+    };
+    if (!unclipped(surface)) {
+      const rect = surface.getBoundingClientRect();
+      for (let el = surface.parentElement, depth = 0; el && depth < 5; el = el.parentElement, depth++) {
+        const box = el.getBoundingClientRect();
+        if (visible(el) && unclipped(el) && box.width <= rect.width + 80 && box.height <= rect.height + 120) {
+          host = el;
+          break;
+        }
+      }
+    }
+    return { editor, card: surface, target: host };
   };
   const unmount = () => {
     fx?.destroy();
-    fx = input = card = null;
+    fx = input = card = target = null;
   };
   const update = () => {
     if (read('disabled') === '1') { unmount(); return 'disabled'; }
     const composer = findComposer();
     if (!composer) { unmount(); return 'waiting'; }
-    if (fx && input === composer.editor && card === composer.target && fx.sky?.isConnected) return 'mounted';
+    if (fx && input === composer.editor && card === composer.card && target === composer.target && fx.sky?.isConnected) return 'mounted';
     unmount();
     input = composer.editor;
-    card = composer.target;
-    fx = window.SeasonalTouches.mount(card, {
+    card = composer.card;
+    target = composer.target;
+    fx = window.SeasonalTouches.mount(target, {
       season: 'winter', theme: 'auto', fps: 30, above: 85,
       ...settings,
-      input, card, restoreChip: true, language: 'en',
+      input, card, ridgeBox: card, restoreChip: true, language: 'en',
       storageKey: `${key}.hidden`,
       onSettingsChange(next) {
         Object.assign(settings, next);

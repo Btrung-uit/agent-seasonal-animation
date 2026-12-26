@@ -158,9 +158,9 @@ node adapters/cdp-inject.mjs --app codex --attach
 ```
 
 或者一步到位（脚本负责带参数拉起）：`node adapters/cdp-inject.mjs --app codex --launch`。
-目标选择器 `[data-codex-composer-root]` 是从它的 `webview.asar` 里读出来的
-（ProseMirror 输入框的根节点），**尚未在真实窗口上跑过**；如果没挂上，用
-`node tools/inspect-host.mjs --user-data-dir "%APPDATA%\Codex\web\Codex" --probe composer`
+目标选择器 `[data-codex-composer-root]` 已在 Codex 26.1218.6710.0 的真实窗口中验证，
+专用适配器能够识别实际输入框；如果没挂上，用
+`node tools/inspect-host.mjs --user-data-dir "%APPDATA%\Codex\web\chatgpt-desktop" --probe composer`
 看一眼真实结构再调 `--selector`。
 
 ### Codex CLI / 终端类
@@ -224,7 +224,7 @@ node tools/asar.mjs grep  "<app>\resources\app.asar" "composer" --ctx 130 --max 
 | 四季 + 深浅色 + 悬停按钮渲染 | ✅ `scripts/shot.mjs` 出图，见 `docs/screenshots/` |
 | CDP 注入器（挂载 / 幂等 / 卸载） | ✅ `scripts/test-inject.mjs` 在无头 Chromium 的裸宿主页上验证 |
 | Antigravity 预设的选择器 | ✅ 读取自本机 Antigravity 2.38.0 的实时 DOM（**未在你的窗口里实际注入**） |
-| Codex 桌面端预设 | ⚠️ 选择器来自 `webview.asar`，未在真实窗口验证 |
+| Codex Windows 专用适配器 | ✅ Codex 26.1218.6710.0 真实窗口验证：下雪、霜层、设置、隐藏/恢复、卸载/重新挂载 |
 | DSH 插件 | ⚠️ 按官方 client-plugin 文档写的脚手架，未在真实 DSH 上运行 |
 | 终端版 | ✅ 冒烟测试通过（ANSI 渲染 + 按键变薄） |
 
