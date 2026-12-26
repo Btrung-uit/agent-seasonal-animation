@@ -79,7 +79,7 @@ export function installCodexEffects(options = {}, installSnowScene, createSnowWo
     fx = window.SeasonalTouches.mount(target, {
       season: 'winter', theme: 'auto', fps: 30, above: 85,
       ...settings,
-      input, card, ridgeBox: card, restoreChip: true, language: 'en',
+      input, card, ridgeBox: card, restoreChip: true, language: 'en', interactive: false,
       storageKey: `${key}.hidden`,
       onSettingsChange(next) {
         Object.assign(settings, next);
@@ -96,6 +96,7 @@ export function installCodexEffects(options = {}, installSnowScene, createSnowWo
     get status() { return fx ? 'mounted' : read('disabled') === '1' ? 'disabled' : 'waiting'; },
     get state() { return fx?.state || null; },
     get winterState() { return snow?.state || null; },
+    get seasonalState() { return snow?.state || null; },
     destroy(disable = false) {
       if (disable) write('disabled', '1');
       clearTimeout(timer);

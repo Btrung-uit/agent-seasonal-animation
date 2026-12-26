@@ -43,6 +43,7 @@ try {
   console.log('PASS: only marked composer pages get the engine');
 
   const state = () => session.eval('window.__codexSeasonalTouches.state');
+  const sceneState = () => session.eval('window.__codexSeasonalTouches.seasonalState');
   assert.equal((await state()).season, 'winter');
   assert.equal((await state()).theme, 'dark');
   assert.equal((await state()).effectiveRadius[0], 24);
@@ -57,7 +58,8 @@ try {
   await session.eval(`(() => { const editor = document.querySelector('[contenteditable]'); editor.textContent = 'test message'; editor.dispatchEvent(new Event('input', { bubbles: true })); return true; })()`);
   assert.equal((await state()).textLength, 12);
   await session.eval(`(() => { const old = document.querySelector('#composer'); const replacement = old.cloneNode(true); replacement.querySelectorAll('[class^="st-st-"]').forEach(el => el.remove()); old.replaceWith(replacement); return true; })()`);
-  for (let i = 0; i < 20 && await layers() !== 1; i++) await delay(150);
+  for (let i = 0; i < 20 && !await session.eval(`document.querySelector('.st-st-card')?.parentElement === document.querySelector('#composer')`); i++) await delay(150);
+  assert.equal(await session.eval(`document.querySelector('.st-st-card')?.parentElement === document.querySelector('#composer')`), true);
   assert.equal(await layers(), 1);
   assert.equal((await state()).textLength, 12);
   console.log('PASS: text interaction and composer replacement');
@@ -78,8 +80,25 @@ try {
   assert.equal(await session.eval(`!!document.querySelector('.st-st-settings')`), false);
   console.log('PASS: hide, restore, English settings and preferences');
 
+  for (const season of ['spring', 'summer', 'autumn', 'winter']) {
+    cli('attach', '--season', season);
+    for (let i = 0; i < 40 && !(await sceneState())?.particles; i++) await delay(100);
+    const scene = await sceneState();
+    assert.equal(scene.season, season);
+    assert.ok(scene.particles > 0);
+    assert.equal(await session.eval(`(() => { const c=document.querySelector('.st-codex-seasonal'); return c.clientWidth===innerWidth && c.clientHeight===innerHeight && getComputedStyle(c).pointerEvents==='none'; })()`), true);
+    assert.equal(await session.eval(`getComputedStyle(document.querySelector('.st-st-sky canvas')).visibility`), 'hidden');
+  }
+  const beforeClear = await sceneState();
+  await session.eval(`(() => { const card=document.querySelector('#composer'),r=card.getBoundingClientRect(); let received=false; card.addEventListener('pointerdown',()=>{received=true},{once:true}); const event=new PointerEvent('pointerdown',{pointerId:99,button:0,buttons:1,clientX:r.left+60,clientY:r.top-2,bubbles:true,cancelable:true}); card.dispatchEvent(event); window.dispatchEvent(new PointerEvent('pointermove',{pointerId:99,buttons:1,clientX:r.right-60,clientY:r.top-2,bubbles:true})); window.dispatchEvent(new PointerEvent('pointerup',{pointerId:99,button:0,buttons:0,bubbles:true})); return received&&!event.defaultPrevented; })()`).then(result=>assert.equal(result,true));
+  const afterClear = await sceneState();
+  assert.ok(afterClear.ridgeTotal < beforeClear.ridgeTotal);
+  assert.ok(afterClear.cleared > beforeClear.cleared);
+  console.log('PASS: full-viewport canvas in all seasons and mouse clearing passes through to host');
+
   cli('remove');
   assert.equal(await layers(), 0);
+  assert.equal(await session.eval(`document.querySelectorAll('.st-codex-seasonal').length`), 0);
   assert.match(cli('status'), /disabled/);
   cli('attach', '--season', 'winter');
   assert.equal((await state()).season, 'winter');

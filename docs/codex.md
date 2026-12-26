@@ -38,7 +38,7 @@ You can set the initial appearance explicitly:
 npm run codex -- launch --season winter --theme dark --intensity 0.8
 ```
 
-Use the gear beside the effect to change settings in English, and the Show control to restore a hidden effect. In winter, snow falls across the entire viewport and accumulates along the rounded top edge of the composer. Drag along the ridge to collect snow and roll an irregular snowball. Drag or throw a smaller ball onto a larger one to stack a snowman. Balls stay outside the composer; releasing or throwing a ball past its edge removes it. The renderer stores animation preferences in local storage.
+Use the gear beside the effect to change settings in English, and the Show control to restore a hidden effect. All four seasons animate across the entire viewport. Winter snow accumulates along the rounded top edge of the composer and the bottom of the window. Click or drag with the left mouse button to clear particles and accumulated snow along the pointer path. The canvas passes pointer events through to the underlying Codex controls. The renderer stores animation preferences in local storage.
 
 ## Commands
 
